@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  role      Role      @default(CUSTOMER)
+  location  String?
+  createdAt DateTime  @default(now())
+  services  Service[]
+  bookings  Booking[]
+  reviews   Review[]
+}
+
+model Service {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  category    String
+  price       Float
+  location    String
+  provider    User      @relation(fields: [providerId], references: [id])
+  providerId  Int
+  createdAt   DateTime  @default(now())
+  bookings    Booking[]
+  reviews     Review[]
+}
+
+model Booking {
+  id         Int       @id @default(autoincrement())
+  service    Service   @relation(fields: [serviceId], references: [id])
+  serviceId  Int
+  customer   User      @relation(fields: [customerId], references: [id])
+  customerId Int
+  date       DateTime
+  status     BookingStatus @default(PENDING)
+  createdAt  DateTime  @default(now())
+}
+
+model Review {
+  id         Int       @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  service    Service   @relation(fields: [serviceId], references: [id])
+  serviceId  Int
+  customer   User      @relation(fields: [customerId], references: [id])
+  customerId Int
+  createdAt  DateTime  @default(now())
+}
+
+enum Role {
+  CUSTOMER
+  SERVICE_PROVIDER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+  CANCELLED
+}
